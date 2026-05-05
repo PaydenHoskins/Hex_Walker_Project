@@ -123,7 +123,7 @@ TMR2_INTERRUPT
     ;***************************************************************************************
     BANKSEL	I2C_COM_DELAY
     INCF	I2C_COM_DELAY
-    MOVLW	D'10'			;32mS * 3 = 96mS Per I2C COM Send
+    MOVLW	D'1'			;32mS * 3 = 96mS Per I2C COM Send
     SUBWF	I2C_COM_DELAY,0
     BANKSEL	STATUS
     BTFSC	STATUS,2
@@ -170,7 +170,7 @@ CONTROLLER_DISCONNECT  ;******Connection Timeout Occured.  Run Stop Functions***
 ;***************************************************************************************
 SEND_I2C
     INCF    POSITION_CHANGE,1
-    MOVLW   H'32'
+    MOVLW   H'40'
     XORWF   POSITION_CHANGE, 0
     BANKSEL STATUS
     BTFSS   STATUS, 2
@@ -181,11 +181,17 @@ SEND_I2C
     XORWF   INC_REG, 0
     BANKSEL STATUS
     BTFSS   STATUS, 2
-    GOTO    I2C_GOTO
+    GOTO    NOT_EQUAL9
+    GOTO    EQUAL9
     
+NOT_EQUAL9    
+    CLRF    POSITION_CHANGE
+    GOTO    I2C_GOTO
+    EQUAL9
     CLRF    INC_REG
     MOVLW   H'03'
     MOVWF   INC_REG
+    CLRF    POSITION_CHANGE
     GOTO    I2C_GOTO
 I2C_GOTO
     CALL	I2C_WRITE
